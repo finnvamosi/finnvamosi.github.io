@@ -96,7 +96,7 @@ function islandArt(hf,ic,ir){
 }
 function buildMap(force){
  const W0=document.documentElement.clientWidth,end=$('main').offsetHeight,sp=$('#spot').getBoundingClientRect(),isle=sp.width>40&&sp.height>40;
- const ic=isle?{x:Math.round(sp.left+sp.width*.5),y:Math.round(sp.top+scrollY+sp.height*.5)}:{x:-4000,y:-4000},ir=isle?Math.round(clamp(Math.min(sp.width*.42,sp.height*.4),56,215)):100;
+ const ic=isle?{x:Math.round(sp.left+sp.width*.5),y:Math.round(sp.top+scrollY+sp.height*.5)}:{x:-4000,y:-4000},ir=isle?Math.round(clamp(Math.min(sp.width*.42,sp.height*(sp.left>W0*.4?.45:.4)),56,215)):100;
  const key=[W0,end,ic.x,ic.y,ir].join();
  if(!force&&M.key===key)return false;
  Object.assign(M,{key,W:W0,end,ic,ir,isle});
@@ -118,7 +118,9 @@ function buildMap(force){
  M.colR=Math.max(...$$('.sec>.panel').map(e=>e.getBoundingClientRect().right));
  for(const el of[mapEl,canEl]){el.setAttribute('width',W0);el.setAttribute('height',end);el.setAttribute('viewBox',`0 0 ${W0} ${end}`)}
  mapEl.innerHTML=s;canEl.innerHTML=over;
- M.coast=new Path2D(coast);M.lines=new Path2D(mi+ma);
+ M.coast=new Path2D(coast);
+ M.lines=[]; // contour lines cut into short pieces, so a ping only redraws the ones it touches
+ for(let k=1;k<=26;k++)for(const l of at(C-k*LINE)){const s=simp(l);s.push(s[0]);for(let i=0;i<s.length-1;i+=8){const q=s.slice(i,i+9);let x=0,y=0,r=0;for(const c of q){x+=c[0]/q.length;y+=c[1]/q.length}for(const c of q)r=Math.max(r,Math.hypot(c[0]-x,c[1]-y));M.lines.push({q,x,y,r})}}
  const near=l=>{let x=0,y=0;for(const q of l){x+=q[0];y+=q[1]}return Math.hypot(x/l.length-ic.x,y/l.length-ic.y)<ir*2};
  M.surf=isle?[C-.012,C-.05,C-.1,C-.16].map(lv=>new Path2D(dOf(iso(G,lv).filter(near)))):[];
  M.cs=clamp(ir/240,.55,.85);M.ok=true;
@@ -135,7 +137,7 @@ let motion=saved?saved==='1':!matchMedia('(prefers-reduced-motion: reduce)').mat
 let night=document.body.classList.contains('night'),NI=night?1:0;
 const nm=(a,b)=>NI<.004?a:NI>.996?b:mix(a,b,NI);
 const ptr={x:-999,y:-999,lx:0,ly:0,vx:0,vy:0,on:false,ui:false,last:-1e9};
-function size(){W=document.documentElement.clientWidth;H=innerHeight;DPR=Math.min(devicePixelRatio||1,2);for(const c of[cv,cv2]){c.width=Math.round(W*DPR);c.height=Math.round(H*DPR)}ctx.setTransform(DPR,0,0,DPR,0,0);ctx2.setTransform(DPR,0,0,DPR,0,0)}
+function size(){W=document.documentElement.clientWidth;H=innerHeight;DPR=Math.min(devicePixelRatio||1,2);for(const c of[cv,cv2]){c.width=Math.round(W*DPR);c.height=Math.round(H*DPR)}CA.cv.width=W;CA.cv.height=H;ctx.setTransform(DPR,0,0,DPR,0,0);ctx2.setTransform(DPR,0,0,DPR,0,0)}
 function shoreR(a){if(!M.isle)return 0;const rb=M.rb,n=rb.length;let k=((a/TAU)%1+1)%1*n;const i=Math.floor(k)%n,j=(i+1)%n;k-=Math.floor(k);return rb[i]+(rb[j]-rb[i])*k}
 function inIsland(x,y,m){if(!M.isle)return false;const dx=x-M.ic.x,dy=y-M.ic.y,d2=dx*dx+dy*dy,R=M.rbMax+m;if(d2>R*R)return false;return Math.sqrt(d2)<shoreR(Math.atan2(dy,dx))+m}
 function islandPush(p,m){if(!M.isle)return;const dx=p.x-M.ic.x,dy=p.y-M.ic.y,d=Math.hypot(dx,dy)||1;if(d>M.rbMax+m)return;const R=shoreR(Math.atan2(dy,dx))+m;if(d<R){p.x=M.ic.x+dx/d*R;p.y=M.ic.y+dy/d*R}}
@@ -150,30 +152,69 @@ const GL={};
 function glow(col){if(GL[col])return GL[col];const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),[r,gg,b]=hex(col),gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,`rgba(${r},${gg},${b},1)`);gr.addColorStop(.3,`rgba(${r},${gg},${b},.4)`);gr.addColorStop(1,`rgba(${r},${gg},${b},0)`);g.fillStyle=gr;g.fillRect(0,0,64,64);return GL[col]=c}
 function additive(a,fn){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=a;fn();ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}
 
-/* ---------- light on the seabed ---------- */
-const CA={pats:null,
+/* ---------- light on the seabed: its own WebGL layer, because 2D canvas patterns are very slow in Firefox ---------- */
+const CA={gl:null,cv:$('#sea'),data:null,key:'',u:{},S:200,N:16,
  make(){
-  if(this.pats)return;const S=200,N=16,F=[],P=[];srand(77);
+  if(this.data)return;const S=this.S,N=this.N,D=new Uint8Array(S*S*N),P=[];srand(77);
   for(let gy=0;gy<4;gy++)for(let gx=0;gx<4;gx++)P.push({x:(gx+.15+rnd()*.7)*S/4,y:(gy+.15+rnd()*.7)*S/4,r:4+rnd()*5,p:rnd()*TAU,d:rnd()<.5?1:-1});
-  for(let f=0;f<N;f++){
-   const c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d'),im=g.createImageData(S,S),D=im.data;
+  for(let f=0,j=0;f<N;f++){
    const Q=P.map(q=>[q.x+Math.cos(q.p+q.d*f/N*TAU)*q.r,q.y+Math.sin(q.p+q.d*f/N*TAU)*q.r]);
    for(let y=0;y<S;y++)for(let x=0;x<S;x++){
     let a1=1e9,a2=1e9;for(let i=0;i<Q.length;i++){let dx=Math.abs(x-Q[i][0]),dy=Math.abs(y-Q[i][1]);if(dx>S/2)dx=S-dx;if(dy>S/2)dy=S-dy;const d=dx*dx+dy*dy;if(d<a1){a2=a1;a1=d}else if(d<a2)a2=d}
-    let a=Math.max(0,1-(Math.sqrt(a2)-Math.sqrt(a1))/8);a=a*a*(3-2*a)*a;const j=(y*S+x)*4;D[j]=236;D[j+1]=255;D[j+2]=250;D[j+3]=a*255;
+    const a=Math.max(0,1-(Math.sqrt(a2)-Math.sqrt(a1))/8);D[j++]=a*a*(3-2*a)*a*255;
    }
-   g.putImageData(im,0,0);F.push(ctx.createPattern(c,'repeat'));
   }
-  this.pats=F;
+  this.data=D;
+  this.cv.addEventListener('webglcontextlost',e=>{e.preventDefault();this.gl=null});
+  this.cv.addEventListener('webglcontextrestored',()=>this.init());
+  this.init();
+ },
+ init(){
+  const gl=this.cv.getContext('webgl2',{antialias:false,depth:false});if(!gl)return; // without WebGL the page simply has no shimmer
+  const sh=(type,src)=>{const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);return s},pr=gl.createProgram();
+  gl.attachShader(pr,sh(gl.VERTEX_SHADER,`#version 300 es
+void main(){gl_Position=vec4(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.,0.,1.);}`));
+  gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,`#version 300 es
+precision highp float;precision highp sampler2DArray;
+uniform sampler2DArray tiles;uniform sampler2D land;
+uniform vec4 view;  // canvas height in pixels, pixels per CSS pixel, scroll position, strength
+uniform vec4 drift; // offsets of the two layers
+uniform vec4 box;   // left, top and size of the island mask, 0 when there is no island
+uniform float fr;out vec4 col;
+float light(vec2 p,float k){float f=fract(k),i=floor(k);return mix(texture(tiles,vec3(p,mod(i,16.))).r,texture(tiles,vec3(p,mod(i+1.,16.))).r,f);}
+void main(){
+ vec2 p=vec2(gl_FragCoord.x,view.x-gl_FragCoord.y)/view.y+vec2(0.,view.z),q=p-drift.zw;
+ float c=cos(radians(28.)),s=sin(radians(28.));
+ float a=view.w*light((p-drift.xy)/250.,fr),b=view.w*.55*light(vec2(q.x*c+q.y*s,q.y*c-q.x*s)/360.,fr+8.);
+ a=a+b-a*b;
+ if(box.z>0.){vec2 m=(p-box.xy)/box.z;if(all(greaterThan(m,vec2(0.)))&&all(lessThan(m,vec2(1.))))a*=1.-texture(land,m).a;}
+ col=vec4(vec3(.925,1.,.98)*a,a);
+}`));
+  gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))return;
+  gl.useProgram(pr);for(const n of['tiles','land','view','drift','box','fr'])this.u[n]=gl.getUniformLocation(pr,n);
+  gl.uniform1i(this.u.tiles,0);gl.uniform1i(this.u.land,1);
+  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D_ARRAY,gl.createTexture());gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);
+  gl.texImage3D(gl.TEXTURE_2D_ARRAY,0,gl.R8,this.S,this.S,this.N,0,gl.RED,gl.UNSIGNED_BYTE,this.data);
+  gl.texParameteri(gl.TEXTURE_2D_ARRAY,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+  for(const w of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,w,gl.CLAMP_TO_EDGE);
+  this.key='';this.gl=gl;
+ },
+ mask(gl){ /* the island's outline, so the light stays off the sand */
+  this.key=M.key;const r=M.rbMax+6,c=document.createElement('canvas');c.width=c.height=Math.ceil(r*2*DPR);
+  const g=c.getContext('2d'),k=c.width/(r*2);g.setTransform(k,0,0,k,(r-M.ic.x)*k,(r-M.ic.y)*k);g.fill(M.coast);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);
+  gl.uniform4f(this.u.box,M.ic.x-r,M.ic.y-r,M.isle?r*2:0,0);
  },
  draw(sy){
-  if(!this.pats)return;
-  const n=this.pats.length,fr=(t*.0035)%n,k=Math.floor(fr),f=fr-k,A=clamp(.2-.12*((sy+H*.5)/2600),.08,.2)*(1-.72*NI);
-  ctx.save();const cp=new Path2D();cp.rect(0,sy,W,H);cp.addPath(M.coast);ctx.clip(cp,'evenodd');
-  const m1=new DOMMatrix().translateSelf(t*.006,t*.004).scaleSelf(1.25),m2=new DOMMatrix().translateSelf(-t*.005,t*.007).rotateSelf(28).scaleSelf(1.8);
-  const lay=(i,a,m)=>{const p=this.pats[i%n];p.setTransform(m);ctx.globalAlpha=a;ctx.fillStyle=p;ctx.fillRect(0,sy,W,H)};
-  lay(k,A*(1-f),m1);lay(k+1,A*f,m1);lay(k+n/2,A*.55*(1-f),m2);lay(k+n/2+1,A*.55*f,m2);
-  ctx.restore();
+  const gl=this.gl;if(!gl)return;
+  if(this.key!==M.key)this.mask(gl);
+  const A=clamp(.2-.12*((sy+H*.5)/2600),.08,.2)*(1-.72*NI);
+  gl.viewport(0,0,this.cv.width,this.cv.height);
+  gl.uniform4f(this.u.view,this.cv.height,this.cv.height/H,sy,A);
+  gl.uniform4f(this.u.drift,t*.006,t*.004,-t*.005,t*.007);
+  gl.uniform1f(this.u.fr,(t*.0035)%this.N);
+  gl.drawArrays(gl.TRIANGLES,0,3);
  }
 };
 function drawSurf(){
@@ -456,14 +497,21 @@ function pingUpdate(){
  for(let i=PINGS.length-1;i>=0;i--)if(PINGS[i].a<.04)PINGS.splice(i,1);
 }
 function drawPings(){
- if(!PINGS.length)return;const[r,g,b]=hex(nm('#ffffff','#5fe6ff'));
- ctx.save();if(M.isle&&M.coast){const sy=scrollY,cp=new Path2D();cp.rect(0,sy-40,W,H+80);cp.addPath(M.coast);ctx.clip(cp,'evenodd')} // the ping stays in the water and passes under the island
+ if(!PINGS.length)return;const[r,g,b]=hex(nm('#ffffff','#5fe6ff')),sy=scrollY;
  for(const p of PINGS){
   const gr=ctx.createRadialGradient(p.x,p.y,Math.max(0,p.r-34),p.x,p.y,p.r+34);gr.addColorStop(0,`rgba(${r},${g},${b},0)`);gr.addColorStop(.5,`rgba(${r},${g},${b},${p.a.toFixed(3)})`);gr.addColorStop(1,`rgba(${r},${g},${b},0)`);
-  ctx.strokeStyle=gr;ctx.lineWidth=1.6;ctx.stroke(M.lines);
-  ctx.strokeStyle=`rgba(255,255,255,${Math.min(1,p.a*1.1).toFixed(3)})`;ctx.lineWidth=2.2;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,TAU);ctx.stroke();
+  ctx.strokeStyle=gr;ctx.lineWidth=1.6;ctx.beginPath();
+  for(const s of M.lines){
+   if(s.y+s.r<sy||s.y-s.r>sy+H||Math.abs(Math.hypot(s.x-p.x,s.y-p.y)-p.r)>34+s.r)continue;
+   ctx.moveTo(s.q[0][0],s.q[0][1]);for(let i=1;i<s.q.length;i++)ctx.lineTo(s.q[i][0],s.q[i][1]);
+  }
+  ctx.stroke();
+  /* the ring stays in the water: the part that would cross the island is left out */
+  ctx.strokeStyle=`rgba(255,255,255,${Math.min(1,p.a*1.1).toFixed(3)})`;ctx.lineWidth=2.2;ctx.beginPath();
+  const n=Math.max(48,Math.ceil(p.r*1.3));let pen=false;
+  for(let i=0;i<=n;i++){const a=i/n*TAU,x=p.x+Math.cos(a)*p.r,y=p.y+Math.sin(a)*p.r;if(inIsland(x,y,0)){pen=false;continue}if(pen)ctx.lineTo(x,y);else{ctx.moveTo(x,y);pen=true}}
+  ctx.stroke();
  }
- ctx.restore();
 }
 
 /* ---------- the shark seen faintly through the cards ---------- */
@@ -483,8 +531,7 @@ function step(){
 }
 function render(){
  ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,H);
- const sy=scrollY;ctx.save();ctx.translate(0,-sy);
- CA.draw(sy);
+ const sy=scrollY;CA.draw(sy);ctx.save();ctx.translate(0,-sy);
  const iv=M.isle&&M.ic.y+M.ir*2>sy&&M.ic.y-M.ir*2<sy+H;
  if(iv)drawSurf();
  drawPings();
@@ -497,12 +544,22 @@ function render(){
  ctx.restore();
  overlay(P);
 }
+/* the creatures move in fixed steps of 1/60 s, so their speed does not depend on how fast the browser draws */
+const TICK=1000/60;let lastTs=0,owed=0;
 function frame(ts){
- t=ts;ptr.vx+=((ptr.x-ptr.lx)-ptr.vx)*.25;ptr.vy+=((ptr.y-ptr.ly)-ptr.vy)*.25;ptr.lx=ptr.x;ptr.ly=ptr.y;
- const nt=night?1:0;NI+=(nt-NI)*.035;if(Math.abs(nt-NI)<.003)NI=nt;
- if(ptr.on&&++tick%8===0){const el=document.elementFromPoint(ptr.x,ptr.y);ptr.ui=!!(el&&el.closest('.panel,.nav'))}
- if(M.ok&&M.isle&&made){step();render()}
- if(motion&&interactive)requestAnimationFrame(frame);else running=false;
+ const dt=lastTs?ts-lastTs:TICK;lastTs=ts;let n;
+ if(Math.abs(dt-TICK)<3)n=1;else{owed+=Math.min(dt,100);n=Math.floor(owed/TICK+.01);owed=Math.max(0,owed-n*TICK)}
+ if(n&&M.ok&&M.isle&&made){
+  const mx=(ptr.x-ptr.lx)/n,my=(ptr.y-ptr.ly)/n;ptr.lx=ptr.x;ptr.ly=ptr.y;
+  if(ptr.on&&++tick%8===0){const el=document.elementFromPoint(ptr.x,ptr.y);ptr.ui=!!(el&&el.closest('.panel,.nav'))}
+  for(let i=0;i<n;i++){
+   t+=TICK;ptr.vx+=(mx-ptr.vx)*.25;ptr.vy+=(my-ptr.vy)*.25;
+   const nt=night?1:0;NI+=(nt-NI)*.035;if(Math.abs(nt-NI)<.003)NI=nt;
+   step();
+  }
+  render();
+ }
+ if(motion&&interactive)requestAnimationFrame(frame);else{running=false;lastTs=0}
 }
 function click(x,y){
  if(OC.hit(x,y)){OC.trigger();return}
