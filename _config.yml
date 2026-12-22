@@ -9,7 +9,7 @@ last_name: Vamosi
 # contact_note: >
 #   You can even add a little note about which of these is the best way to reach you.
 description: > # the ">" symbol means to ignore newlines until "footer_text:"
-  The personal website of Finn G. Vamosi, undergraduate researcher in the field of AI/ML.
+  The personal website of Finn G. Vamosi, MSc researcher in AI safety and alignment.
 footer_text: >
   Powered by <a href="https://jekyllrb.com/" target="_blank">Jekyll</a> with <a href="https://github.com/alshedivat/al-folio">al-folio</a> theme.
   Hosted by <a href="https://pages.github.com/" target="_blank">GitHub Pages</a>.
@@ -263,8 +263,8 @@ display_categories: ["external-services"] # these categories will be displayed o
 # -----------------------------------------------------------------------------
 
 scholar:
-  last_name: [Einstein]
-  first_name: [Albert, A.]
+  last_name: [Vamosi]
+  first_name: [Finn, Finn G, F., F. G.]
 
   style: apa
   locale: en

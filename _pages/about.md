@@ -1,12 +1,19 @@
 ---
-layout: about
+layout: lagoon # the aquatic home page; set back to "about" for the plain al-folio page
 title: about
 permalink: /
-subtitle: "Email: finn [dot] vamosi [at] ucalgary [dot] ca"
+subtitle: "Email: fvamosi [at] cs [dot] ubc [dot] ca" # the Contact card shows the part after "Email: "
+
+# Short intro under your name at the top of the page
+lede: >
+  Master's student in Computer Science at the University of British Columbia, working with <a href="https://gonenhila.github.io/">Professor Hila Gonen</a> on AI safety and alignment in multi-agent settings.
+contact_note: The best way to reach me is by email.
+last_updated: December 20, 2026 # shown in small white text at the very bottom of the page
 
 profile:
   align: right
   image: profile.jpeg
+  image_alt: Finn Vamosi in a blue bucket hat, smiling, with a mountain behind
   image_circular: false # crops the image to make it circular
   # more_info: >
   #   <p>555 your office number</p>
@@ -19,7 +26,7 @@ social: true # includes social icons at the bottom of the page
 announcements:
   enabled: true # includes a list of news items
   scrollable: true # adds a vertical scroll bar if there are more than 3 news items
-  limit: 1 # leave blank to include all the news in the `_news` folder
+  limit: 5 # leave blank to include all the news in the `_news` folder
 
 latest_posts:
   enabled: false
@@ -27,9 +34,9 @@ latest_posts:
   limit: 3 # leave blank to include all the blog posts
 ---
 
-I am a final-year Computer Science undergrad at the <a href="https://www.ucalgary.ca/">University of Calgary</a> passionate about AI's potential to change the world. Specifically, I am interested in the design of robust mechanisms that can ensure that the changes enacted by increasingly advanced AI systems are aligned with what we broadly call "human values".
+I am a first-year Master's student at the University of British Columbia focused on mitigating the catastrophic risks posed by advanced AI. I am particularly interested in scalable oversight, and how to monitor untrustworthy models using other untrustworthy models; my work with <a href="https://gonenhila.github.io/">Professor Hila Gonen</a> will investigate the robustness of these paradigms.
 
-I have had the privilege to be mentored by many amazing professors throughout my research journey, which began in high school when I joined <a href="https://lindsayvirtualhuman.com/">Dr. Christian Jacob's</a> lab and developed VR teaching tools for cell biology. I later started working in <a href="https://ucalgary.ca/labs/miplab">Dr. Nils Forkert's</a> lab, where I evaluated the causal reasoning capabilities and biases of machine learning models and co-authored several conference papers. My Honours thesis research with <a href="https://tylerbonnell.weebly.com/">Dr. Tyler Bonnell</a> explored using dynamic, naturalistic environments to address catastrophic forgetting in reinforcement learning agents.
+I have had the privilege to be mentored by many amazing professors throughout my research journey, which began in high school when I joined <a href="https://lindsayvirtualhuman.com/">Professor Christian Jacob's</a> lab and developed VR teaching tools for cell biology. I later started working in <a href="https://ucalgary.ca/labs/miplab">Professor Nils Forkert's</a> lab, where I evaluated the causal reasoning capabilities and biases of machine learning models and co-authored several conference papers. My Honours thesis research with <a href="https://tylerbonnell.weebly.com/">Professor Tyler Bonnell</a> explored using dynamic, naturalistic environments to address catastrophic forgetting in reinforcement learning agents.
 
 I am eternally honoured to be a <a href="https://ucalgary.ca/news/introducing-ucalgarys-2021-schulich-leaders">2021 Schulich Leader</a>, and am grateful to have briefly studied at the University of Texas at Austin under a <a href="https://www.fulbright.ca/programs/killam-fellowships/canadians">Killam Fellowship</a>. I am also proud to be a three-time recipient of the <a href="https://www.nserc-crsng.gc.ca/students-etudiants/ug-pc/usra-brpc_eng.asp">NSERC USRA</a> and one-time recipient of an <a href="https://albertainnovates.ca/funding/summer-research-studentships/">Alberta Innovates Summer Research Studentship</a>.
 

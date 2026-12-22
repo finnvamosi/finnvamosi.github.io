@@ -1,0 +1,134 @@
+<!doctype html>
+{% comment %}
+  Home page drawn as a tropical depth chart. Everything written here comes from elsewhere:
+  name and description from _config.yml, the short intro (lede), email and photo from the
+  front matter of _pages/about.md, the About text from the body of _pages/about.md,
+  publications from _bibliography/papers.bib, news from _news/, and links from _data/socials.yml.
+  The animation lives in assets/js/lagoon.js and the styles in _includes/lagoon/style.css.
+{% endcomment %}
+{%- capture full_name -%}{{ site.first_name }}{% if site.middle_name %} {{ site.middle_name }}{% endif %} {{ site.last_name }}{%- endcapture -%}
+{%- assign cv_page = site.pages | where: 'layout', 'cv' | first -%}
+{%- if cv_page.cv_pdf contains '://' -%}
+  {%- assign cv_url = cv_page.cv_pdf -%}
+{%- elsif cv_page.cv_pdf -%}
+  {%- assign cv_url = cv_page.cv_pdf | prepend: '/assets/pdf/' | relative_url | uri_escape -%}
+{%- endif -%}
+{%- capture social_links -%}
+  {%- if site.data.socials.scholar_userid -%}<a class="btn" href="https://scholar.google.com/citations?user={{ site.data.socials.scholar_userid }}">Google Scholar</a>{%- endif -%}
+  {%- if site.data.socials.github_username -%}<a class="btn" href="https://github.com/{{ site.data.socials.github_username }}">GitHub</a>{%- endif -%}
+  {%- if site.data.socials.linkedin_username -%}<a class="btn" href="https://www.linkedin.com/in/{{ site.data.socials.linkedin_username }}">LinkedIn</a>{%- endif -%}
+{%- endcapture -%}
+<html lang="{{ site.lang }}">
+  <head>
+    {% include metadata.liquid %}
+    {% if site.icon.size <= 4 %}
+      <link rel="shortcut icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>{{ site.icon }}</text></svg>">
+    {% elsif site.icon != blank %}
+      <link rel="shortcut icon" href="{{ site.icon | prepend: '/assets/img/' | relative_url | bust_file_cache }}">
+    {% endif %}
+    <link rel="canonical" href="{{ page.url | replace: 'index.html', '' | absolute_url }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
+    <style>
+{% include lagoon/style.css %}
+    </style>
+  </head>
+  <body>
+    <script>
+      try {
+        if (localStorage.getItem('fv-night') === '1') document.body.classList.add('night');
+      } catch (e) {}
+    </script>
+    <svg id="map" aria-hidden="true"></svg>
+    <canvas id="cv" aria-hidden="true"></canvas>
+    <svg id="canopy" aria-hidden="true"></svg>
+
+    <nav class="nav" aria-label="Main">
+      <div class="wrap">
+        <a class="home" href="#top">{{ site.first_name }} {{ site.last_name }}</a>
+        <ul id="navlist">
+          <li><a class="l" href="#about">About</a></li>
+          <li><a class="l" href="#pubs">Publications</a></li>
+          <li><a class="l" href="#news">News</a></li>
+          <li><a class="l" href="#contact">Contact</a></li>
+          {% if cv_url %}<li><a class="l" href="{{ cv_url }}" target="_blank" rel="noopener">CV ↗</a></li>{% endif %}
+        </ul>
+        <button class="ib nightb" type="button" aria-label="Night mode" title="Night mode" aria-pressed="false"></button>
+        <button class="ib motion" type="button"></button>
+        <button class="menu" type="button" aria-expanded="false" aria-controls="navlist">Menu</button>
+      </div>
+    </nav>
+
+    <main id="top">
+      <header class="wrap hero">
+        <div class="panel">
+          {%- assign fin = site.first_name | slice: 0, 3 -%}
+          {% if fin == 'Fin' %}
+            <h1><span class="fin">Fin</span>{{ full_name | slice: 3, 200 }}</h1>
+          {% else %}
+            <h1>{{ full_name }}</h1>
+          {% endif %}
+          {% if page.lede %}<p class="lede">{{ page.lede | strip }}</p>{% endif %}
+          <div class="links">{{ social_links }}{% if cv_url %}<a class="btn" href="{{ cv_url }}" target="_blank" rel="noopener">CV</a>{% endif %}</div>
+        </div>
+        <div class="spot" id="spot"></div>
+      </header>
+
+      <section id="about" class="wrap sec">
+        <div class="panel about">
+          {% if page.profile.image %}
+            <figure class="portrait">
+              <img src="{{ page.profile.image | prepend: '/assets/img/' | relative_url }}" alt="{{ page.profile.image_alt | default: full_name }}" width="614" height="756">
+            </figure>
+          {% endif %}
+          <h2>About</h2>
+          {{ content }}
+        </div>
+      </section>
+
+      <section id="pubs" class="wrap sec">
+        <div class="panel">
+          <h2>Publications</h2>
+          <div class="pubs">{% bibliography --template lagoon_bib %}</div>
+        </div>
+      </section>
+
+      {% if page.announcements.enabled %}
+        <section id="news" class="wrap sec">
+          <div class="panel">
+            <h2>News</h2>
+            {% assign news = site.news | reverse %}
+            {% assign news_limit = page.announcements.limit | default: 50 %}
+            <ul class="list">
+              {% for item in news limit: news_limit %}
+                <li>
+                  <span>{{ item.date | date: '%b %Y' }}</span>
+                  <div>
+                    {% if item.inline %}
+                      {{ item.content | remove: '<p>' | remove: '</p>' | emojify }}
+                    {% else %}
+                      <a href="{{ item.url | relative_url }}">{{ item.title }}</a>
+                    {% endif %}
+                  </div>
+                </li>
+              {% endfor %}
+            </ul>
+          </div>
+        </section>
+      {% endif %}
+
+      <footer id="contact" class="wrap sec foot">
+        <div class="panel">
+          <h2>Contact</h2>
+          {% if page.contact_note %}<p>{{ page.contact_note }}</p>{% endif %}
+          {% if page.subtitle %}<p class="mail">{{ page.subtitle | remove_first: 'Email: ' }}</p>{% endif %}
+          <div class="links">{{ social_links }}</div>
+        </div>
+        {% if page.last_updated %}<p class="updated">Last updated {{ page.last_updated }}</p>{% endif %}
+      </footer>
+    </main>
+    <canvas id="cv2" aria-hidden="true"></canvas>
+    <script src="{{ '/assets/js/lagoon.js' | relative_url | bust_file_cache }}"></script>
+  </body>
+</html>
