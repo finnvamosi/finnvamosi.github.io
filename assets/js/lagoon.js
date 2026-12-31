@@ -554,7 +554,6 @@ function frame(ts){
   if(ptr.on&&++tick%8===0){const el=document.elementFromPoint(ptr.x,ptr.y);ptr.ui=!!(el&&el.closest('.panel,.nav'))}
   for(let i=0;i<n;i++){
    t+=TICK;ptr.vx+=(mx-ptr.vx)*.25;ptr.vy+=(my-ptr.vy)*.25;
-   const nt=night?1:0;NI+=(nt-NI)*.035;if(Math.abs(nt-NI)<.003)NI=nt;
    step();
   }
   render();
@@ -585,7 +584,8 @@ function refresh(){
  else{ctx.clearRect(0,0,W,H);ctx2.clearRect(0,0,W,H)}
 }
 function setMotion(on,save){motion=on;const l=on?'Pause animation':'Play animation';mbtn.setAttribute('aria-label',l);mbtn.title=l;mbtn.innerHTML=on?PAUSE:PLAY;if(save){try{localStorage.setItem('fv-motion',on?'1':'0')}catch(e){}}refresh()}
-function setNight(on,save){night=on;document.body.classList.toggle('night',on);nbtn.setAttribute('aria-pressed',on?'true':'false');nbtn.innerHTML=on?SUN:MOON;if(save){try{localStorage.setItem('fv-night',on?'1':'0')}catch(e){}}}
+/* day and night swap at once: fading the colours makes Firefox repaint the whole map on every frame */
+function setNight(on,save){night=on;NI=on?1:0;document.body.classList.toggle('night',on);nbtn.setAttribute('aria-pressed',on?'true':'false');nbtn.innerHTML=on?SUN:MOON;if(running&&made)render();if(save){try{localStorage.setItem('fv-night',on?'1':'0')}catch(e){}}}
 function setMenu(open){nav.classList.toggle('open',open);menuB.setAttribute('aria-expanded',open?'true':'false');menuB.textContent=open?'Close':'Menu'}
 function rebuild(force){if(buildMap(force)){M.split=docY($('#about'));M.panels=$$('.panel');if(made){OC.place();SH.seg=clamp(W/130,8,11)}}}
 function spy(){
@@ -599,9 +599,9 @@ nbtn.addEventListener('click',()=>setNight(!night,true));
 menuB.addEventListener('click',()=>setMenu(!nav.classList.contains('open')));
 $$('.nav a.l').forEach(a=>a.addEventListener('click',()=>setMenu(false)));
 addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){setMenu(false);menuB.focus()}});
-addEventListener('pointermove',e=>{if(e.pointerType&&e.pointerType!=='mouse')return;ptr.x=e.clientX;ptr.y=e.clientY;ptr.on=true;ptr.last=now();ptr.ui=!!e.target.closest('.panel,.nav')},{passive:true});
+addEventListener('pointermove',e=>{if(e.pointerType&&e.pointerType!=='mouse')return;ptr.x=e.clientX;ptr.y=e.clientY;ptr.on=true;ptr.last=now();ptr.ui=!!e.target.closest?.('.panel,.nav')},{passive:true});
 document.documentElement.addEventListener('mouseleave',()=>{ptr.on=false});
-addEventListener('pointerdown',e=>{if((e.pointerType&&e.pointerType!=='mouse')||!interactive||!motion||!made||e.button!==0||e.target.closest('a,button,.panel,.nav'))return;ptr.x=e.clientX;ptr.y=e.clientY;ptr.on=true;ptr.last=now();click(e.clientX,e.clientY+scrollY)});
+addEventListener('pointerdown',e=>{if((e.pointerType&&e.pointerType!=='mouse')||!interactive||!motion||!made||e.button!==0||e.target.closest?.('a,button,.panel,.nav'))return;ptr.x=e.clientX;ptr.y=e.clientY;ptr.on=true;ptr.last=now();click(e.clientX,e.clientY+scrollY)});
 addEventListener('resize',size);
 addEventListener('scroll',spy,{passive:true});
 mqI.addEventListener('change',()=>{interactive=mqI.matches;size();refresh()});

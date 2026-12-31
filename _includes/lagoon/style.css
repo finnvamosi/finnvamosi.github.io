@@ -6,7 +6,7 @@
    LAYOUT  fixed navigation; name card beside the island, then content down the left with open water on the right */
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:84px}
-body{margin:0;overflow-x:clip;font:16px/1.6 Overpass,system-ui,sans-serif;color:#0b3442;background:#1b628c;transition:background-color 1.4s,color 1.4s}
+body{margin:0;overflow-x:clip;font:16px/1.6 Overpass,system-ui,sans-serif;color:#0b3442;background:#1b628c}
 img{max-width:100%;height:auto;display:block}
 h1,h2,p,figure{margin:0}
 ul,ol{margin:0;padding:0;list-style:none}
@@ -18,7 +18,6 @@ body.night :focus-visible{outline-color:#bfe9f0}
 #map,#canopy{position:absolute;top:0;left:0;display:block;pointer-events:none;overflow:hidden}
 #map{z-index:0}
 #canopy{z-index:1}
-#map *,#canopy *{transition:fill 1.4s,stroke 1.4s,fill-opacity 1.4s,stroke-opacity 1.4s}
 #map .mi,#map .ma,#map .ll,#map .co{fill:none;stroke-linejoin:round}
 #map .mi{stroke:#0f5466;stroke-opacity:.2}
 #map .ma{stroke:#0f5466;stroke-opacity:.4}
@@ -44,7 +43,7 @@ body.still #sea,body.still #cv,body.still #cv2{display:none}
 .wrap{max-width:1240px;margin:0 auto;padding-inline:clamp(20px,4vw,56px)}
 
 /* navigation */
-.nav{position:fixed;top:0;left:0;right:0;z-index:10;background:#f8fcfa;border-bottom:1px solid rgba(15,84,102,.4);transition:background-color 1.4s,border-color 1.4s}
+.nav{position:fixed;top:0;left:0;right:0;z-index:10;background:#f8fcfa;border-bottom:1px solid rgba(15,84,102,.4)}
 .nav .wrap{display:flex;align-items:center;gap:0 6px;min-height:64px;flex-wrap:wrap}
 .home{font-weight:800;font-size:18px;text-decoration:none;margin-right:auto;min-height:44px;display:inline-flex;align-items:center}
 .nav ul{display:flex;gap:2px}
@@ -56,18 +55,18 @@ body.still #sea,body.still #cv,body.still #cv2{display:none}
 .ib:hover{opacity:1;background:#e2f3ef}
 .ib svg{width:20px;height:20px}
 body.static .motion{display:none}
-.menu{display:none;align-items:center;min-height:42px;padding:0 14px;border:1px solid rgba(15,84,102,.5);border-radius:4px;background:#fff;color:inherit;font:600 15px Overpass,sans-serif;cursor:pointer;transition:background-color .2s,border-color 1.4s}
+.menu{display:none;align-items:center;min-height:42px;padding:0 14px;border:1px solid rgba(15,84,102,.5);border-radius:4px;background:#fff;color:inherit;font:600 15px Overpass,sans-serif;cursor:pointer;transition:none}
 body.night .nav{background:#0b2130;border-color:rgba(150,210,220,.22)}
 body.night .nav a.l:hover,body.night .ib:hover{background:#163a4b}
 
 /* cards and content */
-.panel{background:rgba(249,253,251,.93);border:1px solid rgba(15,84,102,.45);border-radius:6px;padding:clamp(22px,3vw,36px);box-shadow:12px 18px 30px rgba(6,40,56,.14);transition:background-color 1.4s,border-color 1.4s,box-shadow 1.4s}
+.panel{background:rgba(249,253,251,.93);border:1px solid rgba(15,84,102,.45);border-radius:6px;padding:clamp(22px,3vw,36px);box-shadow:12px 18px 30px rgba(6,40,56,.14)}
 .hero{padding-top:clamp(92px,12vh,128px)}
 .hero .panel{max-width:600px}
 h1{font:800 clamp(38px,4.6vw,58px)/1.02 Overpass,sans-serif;letter-spacing:-.02em;margin-bottom:12px}
-.lede{font-size:17px;color:#24505d;margin-bottom:18px;max-width:34em;transition:color 1.4s}
+.lede{font-size:17px;color:#24505d;margin-bottom:18px;max-width:34em}
 .links{display:flex;gap:8px;flex-wrap:wrap}
-.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid rgba(15,84,102,.6);border-radius:4px;text-decoration:none;font-weight:600;font-size:15px;background:#fff;transition:background-color .2s,border-color 1.4s}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid rgba(15,84,102,.6);border-radius:4px;text-decoration:none;font-weight:600;font-size:15px;background:#fff;transition:none}
 .btn:hover{background:#e2f3ef}
 .sec{padding-top:clamp(36px,6vw,80px)}
 .sec>.panel{max-width:720px}
@@ -78,15 +77,15 @@ h2{font:800 clamp(26px,3vw,34px)/1.05 Overpass,sans-serif;margin-bottom:18px}
 .pubs ol~ol{margin-top:12px}
 .pt a{text-decoration:none}
 .pt a:hover{text-decoration:underline}
-.pub{background:#fff;border:1px solid rgba(15,84,102,.28);border-radius:6px;padding:16px 20px;transition:transform .3s,box-shadow .3s,background-color 1.4s,border-color 1.4s}
+.pub{background:#fff;border:1px solid rgba(15,84,102,.28);border-radius:6px;padding:16px 20px;transition:transform .3s,box-shadow .3s}
 .pub:hover{transform:translateY(-3px) rotate(-.3deg);box-shadow:0 10px 22px rgba(8,60,80,.13)}
-.venue{font-weight:800;font-size:14px;color:#b8432c;margin-bottom:4px;transition:color 1.4s}
+.venue{font-weight:800;font-size:14px;color:#b8432c;margin-bottom:4px}
 .chip{display:inline-block;margin-left:8px;background:#ff7a59;color:#2a0d05;font-weight:600;font-size:13px;line-height:1.5;padding:0 8px;border-radius:99px;vertical-align:1px}
 .pt{font-weight:600;font-size:17px;line-height:1.35;margin-bottom:4px}
-.pa{font-size:14px;color:#3f6470;transition:color 1.4s}
-.pa b{color:#0b3442;transition:color 1.4s}
-.list li{padding:10px 0;border-top:1px solid rgba(15,84,102,.2);display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:12px;transition:border-color 1.4s}
-.list span{color:#4a6f7b;transition:color 1.4s}
+.pa{font-size:14px;color:#3f6470}
+.pa b{color:#0b3442}
+.list li{padding:10px 0;border-top:1px solid rgba(15,84,102,.2);display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:12px}
+.list span{color:#4a6f7b}
 .foot{padding-bottom:280px}
 .mail{font:800 clamp(20px,2.4vw,28px) Overpass,sans-serif;margin:4px 0 16px}
 body.night{background:#071828;color:#d7ebee}
@@ -107,14 +106,14 @@ body.night .list span{color:#8eafb8}
 .spot{grid-area:spot;height:clamp(420px,60vh,500px)}
 .hero+.sec{padding-top:12px}
 .about{display:flow-root}
-.about a,.lede a{color:#0f6e80;text-decoration-thickness:1px;text-underline-offset:2px;transition:color 1.4s}
+.about a,.lede a{color:#0f6e80;text-decoration-thickness:1px;text-underline-offset:2px}
 body.night .about a,body.night .lede a{color:#8fd8e4}
-.hero h1{color:#46616c;transition:color 1.4s}
-.fin{color:#04161d;transition:color 1.4s}
+.hero h1{color:#46616c}
+.fin{color:#04161d}
 body.night .hero h1{color:#d7ebee}
 body.night .fin{color:#8ba4ae}
 .updated{margin:22px 0 0 4px;font-size:14px;color:rgba(255,255,255,.9);text-shadow:0 1px 3px rgba(3,25,42,.5)}
-.portrait{float:right;width:clamp(160px,30%,220px);margin:6px 0 18px clamp(24px,3.5vw,36px);border-radius:4px;overflow:hidden;box-shadow:0 0 0 1px rgba(15,84,102,.3),6px 8px 16px rgba(6,40,56,.14);transition:filter 1.4s}
+.portrait{float:right;width:clamp(160px,30%,220px);margin:6px 0 18px clamp(24px,3.5vw,36px);border-radius:4px;overflow:hidden;box-shadow:0 0 0 1px rgba(15,84,102,.3),6px 8px 16px rgba(6,40,56,.14)}
 body.night .portrait{filter:brightness(.88)}
 
 @media (max-width:1239px){
